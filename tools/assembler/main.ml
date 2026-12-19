@@ -1,3 +1,5 @@
+open Mips_assembler
+
 let read_lines path =
   let channel = open_in path in
   Fun.protect

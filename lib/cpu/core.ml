@@ -7,7 +7,7 @@ module I = struct
     ; instruction_data : 'a [@bits 32]
     ; instruction_memory_fault : 'a [@bits 1]
     ; data_read_value : 'a [@bits 32]
-    ; data_memory_fault : 'a [@bits 1]
+    ; data_address_fault : 'a [@bits 1]
     }
   [@@deriving hardcaml]
 end
@@ -19,6 +19,9 @@ module O = struct
     ; data_write_value : 'a [@bits 32]
     ; data_write_enable : 'a [@bits 1]
     ; data_read_enable : 'a [@bits 1]
+    ; register_write_enable : 'a [@bits 1]
+    ; register_write_address : 'a [@bits 5]
+    ; register_write_data : 'a [@bits 32]
     ; illegal_instruction : 'a [@bits 1]
     }
   [@@deriving hardcaml]
@@ -104,14 +107,19 @@ let create (scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
       }
   in
   let unsupported = control.illegal_instruction |: alu_control.illegal_instruction in
+  let memory_request = control.mem_read |: control.mem_write in
+  let memory_fault = memory_request &: i.data_address_fault in
   let illegal_instruction =
-    unsupported |: i.instruction_memory_fault |: i.data_memory_fault
+    unsupported |: i.instruction_memory_fault |: memory_fault
   in
   let regular_destination = mux2 control.reg_dst decoded.rd decoded.rt in
   let destination = mux2 control.link (of_int ~width:5 31) regular_destination in
   let memory_or_alu = mux2 control.mem_to_reg i.data_read_value alu.result in
   let writeback = mux2 control.link next_pc.sequential_address memory_or_alu in
   let safe_register_write = control.reg_write &: ~:illegal_instruction in
+  let safe_memory_request =
+    ~:unsupported &: ~: (i.instruction_memory_fault) &: ~: (i.data_address_fault)
+  in
   write_address <== destination;
   write_data <== writeback;
   write_enable <== safe_register_write;
@@ -120,7 +128,10 @@ let create (scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   { O.instruction_address = pc.address
   ; data_address = alu.result
   ; data_write_value = registers.read_data_2
-  ; data_write_enable = control.mem_write &: ~:unsupported
-  ; data_read_enable = control.mem_read &: ~:unsupported
+  ; data_write_enable = control.mem_write &: safe_memory_request
+  ; data_read_enable = control.mem_read &: safe_memory_request
+  ; register_write_enable = safe_register_write
+  ; register_write_address = destination
+  ; register_write_data = writeback
   ; illegal_instruction
   }

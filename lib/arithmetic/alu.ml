@@ -63,7 +63,6 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
       ; zero data_width
       ; zero data_width
       ; zero data_width
-      ; zero data_width
       ]
   in
   let no_flag = zero 1 in

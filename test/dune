@@ -1,3 +1,20 @@
 (test
  (name register_file_test)
+ (modules register_file_test)
  (libraries hardcaml mips_storage))
+
+(test
+ (name alu_test)
+ (modules alu_test)
+ (libraries hardcaml mips_arithmetic))
+
+(test
+ (name core_test)
+ (modules core_test)
+ (libraries hardcaml mips_isa mips_system))
+
+(test
+ (name assembler_test)
+ (modules assembler_test)
+ (libraries mips_assembler mips_isa)
+ (deps ../samples/program.s))

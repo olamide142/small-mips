@@ -1,3 +1,9 @@
+(library
+ (name mips_assembler)
+ (modules ast lexer parser symbols encoder)
+ (libraries mips_isa))
+
 (executable
  (name main)
- (libraries mips_isa))
+ (modules main)
+ (libraries mips_assembler))

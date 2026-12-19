@@ -40,7 +40,8 @@ let () =
   let prepare_reads address1 address2 =
     put read_address_1 5 address1;
     put read_address_2 5 address2;
-    Cyclesim.cycle_before_clock_edge sim
+    Cyclesim.cycle_before_clock_edge sim;
+    Cyclesim.cycle_after_clock_edge sim
   in
   let advance () =
     Cyclesim.cycle_before_clock_edge sim;
@@ -113,6 +114,7 @@ let () =
     put write_enable 1 (if enabled then 1 else 0);
     put32 write_data data;
     Cyclesim.cycle_before_clock_edge sim;
+    Cyclesim.cycle_after_clock_edge sim;
     expect_int32 "random pre-edge read 1" registers.(address1) (get32 read_data_1);
     expect_int32 "random pre-edge read 2" registers.(address2) (get32 read_data_2);
     Cyclesim.cycle_at_clock_edge sim;

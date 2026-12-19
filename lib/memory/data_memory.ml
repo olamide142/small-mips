@@ -31,7 +31,7 @@ module Make (Config : Configuration) = struct
       { read_data : 'a [@bits 32]
       ; misaligned : 'a [@bits 1]
       ; out_of_range : 'a [@bits 1]
-      ; fault : 'a [@bits 1]
+      ; address_fault : 'a [@bits 1]
       }
     [@@deriving hardcaml]
   end
@@ -62,7 +62,6 @@ module Make (Config : Configuration) = struct
     let selected_word = mux word_index padded_words in
     let valid_read = i.read_enable &: valid_address in
     let read_data = mux2 valid_read selected_word (zero 32) in
-    let access_requested = i.read_enable |: i.write_enable in
-    let fault = access_requested &: (misaligned |: out_of_range) in
-    { O.read_data; misaligned; out_of_range; fault }
+    let address_fault = misaligned |: out_of_range in
+    { O.read_data; misaligned; out_of_range; address_fault }
 end
