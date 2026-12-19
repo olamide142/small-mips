@@ -20,3 +20,4 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   let spec = Signal.Reg_spec.create ~clock:i.clock ~clear:i.reset () in
   let value = Signal.reg spec ~enable:i.write_enable i.data in
   { O.value }
+ 
