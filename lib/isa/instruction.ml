@@ -3,7 +3,7 @@ type reg = int
 type r_operation = RAdd | RAddu | RSub | RSubu | RAnd | ROr | RXor | RNor | RSlt | RSltu
 type i_operation = IAddi | IAndi | IOri | ILw | ISw | IBeq | IBne
 type j_operation = Jump | Jump_link
-type shift_operation = Shift_left | Shift_right
+type shift_operation = Shift_left | Shift_right | Shift_arithmetic_right
 
 (* Constructors preserve the operand shape of each encoding family. *)
 type t =

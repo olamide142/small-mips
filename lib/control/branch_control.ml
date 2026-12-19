@@ -14,6 +14,6 @@ module O = struct
 end
 
 let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
-  let not_equal = Signal.(~:i.equal) in
+  let not_equal = Signal.(~: (i.equal)) in
   let condition = Signal.mux2 i.branch_ne not_equal i.equal in
   { O.take_branch = Signal.(i.branch &: condition) }

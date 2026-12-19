@@ -1,5 +1,7 @@
 open Hardcaml
 
+let any signals = List.fold_left Signal.( |: ) Signal.gnd signals
+
 module I = struct
   type 'a t =
     { alu_op : 'a [@bits 2]
@@ -17,7 +19,7 @@ module O = struct
   [@@deriving hardcaml]
 end
 
-let rec create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
+let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   let open Signal in
   let op value = i.alu_op ==: of_int ~width:2 value in
   let opcode value = i.opcode ==: of_int ~width:6 value in
@@ -74,5 +76,3 @@ let rec create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   { O.operation = concat_msb [ bit 3; bit 2; bit 1; bit 0 ]
   ; illegal_instruction = ~:valid
   }
-
-and any signals = List.fold_left ( |: ) Signal.gnd signals

@@ -34,7 +34,9 @@ let encode (ins : Instruction.t) : (int32, error) result =
       Ok (word 0 rs rt rd 0 (Funct.to_int fn))
   | Shift { op; rd; rt; amount } ->
       let* rt = reg rt in let* rd = reg rd in let* sh = field amount 5 "shift amount" in
-      let fn = match op with Shift_left -> Funct.Sll | Shift_right -> Funct.Srl in
+      let fn = match op with
+        | Shift_left -> Funct.Sll | Shift_right -> Funct.Srl
+        | Shift_arithmetic_right -> Funct.Sra in
       Ok (word 0 0 rt rd sh (Funct.to_int fn))
   | Jr { rs } -> let* rs = reg rs in Ok (word 0 rs 0 0 0 (Funct.to_int Funct.Jr))
   | I { op; rs; rt; immediate } ->
@@ -68,14 +70,15 @@ let decode (bits : int32) : (Instruction.t, error) result =
        | None -> Error (Unknown_function funct_bits)
        | Some f ->
            let decoded = match f with
-           | Funct.Add -> R {op=RAdd;rd;rs;rt} | Addu -> R {op=RAddu;rd;rs;rt}
-           | Sub -> R {op=RSub;rd;rs;rt} | Subu -> R {op=RSubu;rd;rs;rt}
-           | And -> R {op=RAnd;rd;rs;rt} | Or -> R {op=ROr;rd;rs;rt}
-           | Xor -> R {op=RXor;rd;rs;rt} | Nor -> R {op=RNor;rd;rs;rt}
-           | Slt -> R {op=RSlt;rd;rs;rt} | Sltu -> R {op=RSltu;rd;rs;rt}
-           | Sll -> Shift {op=Shift_left;rd;rt;amount=sh}
-           | Srl -> Shift {op=Shift_right;rd;rt;amount=sh}
-           | Jr -> Jr {rs} in
+           | Funct.Add -> R {op=RAdd;rd;rs;rt} | Funct.Addu -> R {op=RAddu;rd;rs;rt}
+           | Funct.Sub -> R {op=RSub;rd;rs;rt} | Funct.Subu -> R {op=RSubu;rd;rs;rt}
+           | Funct.And -> R {op=RAnd;rd;rs;rt} | Funct.Or -> R {op=ROr;rd;rs;rt}
+           | Funct.Xor -> R {op=RXor;rd;rs;rt} | Funct.Nor -> R {op=RNor;rd;rs;rt}
+           | Funct.Slt -> R {op=RSlt;rd;rs;rt} | Funct.Sltu -> R {op=RSltu;rd;rs;rt}
+           | Funct.Sll -> Shift {op=Shift_left;rd;rt;amount=sh}
+           | Funct.Srl -> Shift {op=Shift_right;rd;rt;amount=sh}
+           | Funct.Sra -> Shift {op=Shift_arithmetic_right;rd;rt;amount=sh}
+           | Funct.Jr -> Jr {rs} in
            Ok decoded)
   | Some opcode ->
       let imm = get 0 0xffff in

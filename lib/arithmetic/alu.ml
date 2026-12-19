@@ -58,6 +58,7 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
       ; log_shift sll a i.shift_amount
       ; log_shift srl a i.shift_amount
       ; log_shift sra a i.shift_amount
+      ; log_shift sll b (of_int ~width:5 16)
       ; zero data_width
       ; zero data_width
       ; zero data_width

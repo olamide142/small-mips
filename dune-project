@@ -3,5 +3,6 @@
 
 (package
  (name small_mips)
+ (allow_empty)
  (synopsis "A small mips cpu"))
 

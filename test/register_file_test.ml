@@ -101,7 +101,7 @@ let () =
 
   (* Deterministic randomized write/read checks against a software model. *)
   let state = Random.State.make [| 0x51a7 |] in
-  for iteration = 0 to 499 do
+  for _iteration = 0 to 499 do
     let address1 = Random.State.int state register_count in
     let address2 = Random.State.int state register_count in
     let write_index = Random.State.int state register_count in
