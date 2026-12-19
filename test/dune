@@ -1,0 +1,3 @@
+(test
+ (name register_file_test)
+ (libraries hardcaml mips_storage))
