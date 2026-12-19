@@ -42,7 +42,7 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
     List.fold_left (fun acc (condition, _) -> acc |: condition) (funct 0x08) r_matches
   in
   let r_valid = r_category &: r_type &: r_valid in
-  let supported_add_opcodes = any [ opcode 0x08; opcode 0x23; opcode 0x2b ] in
+  let supported_add_opcodes = any [ opcode 0x08; opcode 0x09; opcode 0x23; opcode 0x2b ] in
   let add_valid = add_category &: (supported_add_opcodes |: is_lui) in
   let no_alu_valid = add_category &: any [ opcode 0x02; opcode 0x03 ] in
   let branch_valid = sub_category &: any [ opcode 0x04; opcode 0x05 ] in

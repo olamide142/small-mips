@@ -1,0 +1,5 @@
+(library
+ (name mips_cpu)
+ (libraries hardcaml mips_arithmetic mips_combinational mips_control mips_storage)
+ (preprocess
+  (pps ppx_hardcaml)))

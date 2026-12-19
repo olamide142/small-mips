@@ -45,7 +45,7 @@ let encode (ins : Instruction.t) : (int32, error) result =
         else if immediate < -32768 || immediate > 32767 then Error (Out_of_range ("signed immediate", immediate))
         else Ok (immediate land 0xffff) in
       let opcode = match op with
-        | IAddi -> Opcode.Addi | IAndi -> Opcode.Andi | IOri -> Opcode.Ori
+        | IAddi -> Opcode.Addi | IAddiu -> Opcode.Addiu | IAndi -> Opcode.Andi | IOri -> Opcode.Ori
         | ILw -> Opcode.Lw | ISw -> Opcode.Sw | IBeq -> Opcode.Beq | IBne -> Opcode.Bne in
       Ok (word (Opcode.to_int opcode) rs rt 0 0 imm)
   | Lui { rt; immediate } ->
@@ -86,9 +86,9 @@ let decode (bits : int32) : (Instruction.t, error) result =
        | Opcode.J -> Ok (J {op=Jump;target=get 0 0x3ffffff})
        | Opcode.Jal -> Ok (J {op=Jump_link;target=get 0 0x3ffffff})
        | Opcode.Lui -> Ok (Lui {rt;immediate=imm})
-       | Opcode.Beq | Opcode.Bne | Opcode.Addi | Opcode.Andi | Opcode.Ori | Opcode.Lw | Opcode.Sw ->
+       | Opcode.Beq | Opcode.Bne | Opcode.Addi | Opcode.Addiu | Opcode.Andi | Opcode.Ori | Opcode.Lw | Opcode.Sw ->
            let operation = match opcode with
-             | Opcode.Beq -> IBeq | Opcode.Bne -> IBne | Opcode.Addi -> IAddi | Opcode.Andi -> IAndi
+             | Opcode.Beq -> IBeq | Opcode.Bne -> IBne | Opcode.Addi -> IAddi | Opcode.Addiu -> IAddiu | Opcode.Andi -> IAndi
              | Opcode.Ori -> IOri | Opcode.Lw -> ILw | Opcode.Sw -> ISw | _ -> assert false in
            let value = if opcode = Opcode.Andi || opcode = Opcode.Ori then imm else signed16 imm in
            Ok (I {op=operation;rs;rt;immediate=value})

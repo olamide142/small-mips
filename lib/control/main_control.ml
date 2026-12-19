@@ -39,6 +39,7 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   let opcode_beq = is_opcode 0x04 in
   let opcode_bne = is_opcode 0x05 in
   let opcode_addi = is_opcode 0x08 in
+  let opcode_addiu = is_opcode 0x09 in
   let opcode_andi = is_opcode 0x0c in
   let opcode_ori = is_opcode 0x0d in
   let opcode_lui = is_opcode 0x0f in
@@ -60,16 +61,16 @@ let create (_scope : Scope.t) (i : Signal.t I.t) : Signal.t O.t =
   let is_memory_access = any [ opcode_lw; opcode_sw ] in
   let is_valid =
     any
-      [ valid_r; opcode_j; opcode_jal; is_branch; opcode_addi; opcode_andi
+      [ valid_r; opcode_j; opcode_jal; is_branch; opcode_addi; opcode_addiu; opcode_andi
       ; opcode_ori; opcode_lui; opcode_lw; opcode_sw
       ]
   in
   let alu_category_bit_1 = r_alu |: is_immediate_logic in
   let alu_category_bit_0 = is_branch |: is_immediate_logic in
   { O.reg_write =
-      any [ r_alu; opcode_addi; opcode_andi; opcode_ori; opcode_lui; opcode_lw; opcode_jal ]
+      any [ r_alu; opcode_addi; opcode_addiu; opcode_andi; opcode_ori; opcode_lui; opcode_lw; opcode_jal ]
   ; reg_dst = r_alu
-  ; alu_src = any [ opcode_addi; opcode_andi; opcode_ori; opcode_lui; is_memory_access ]
+  ; alu_src = any [ opcode_addi; opcode_addiu; opcode_andi; opcode_ori; opcode_lui; is_memory_access ]
   ; alu_op = concat_msb [ alu_category_bit_1; alu_category_bit_0 ]
   ; mem_read = opcode_lw
   ; mem_write = opcode_sw
