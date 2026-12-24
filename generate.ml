@@ -26,17 +26,54 @@ let read_program path =
       in
       read_lines 1 [])
 
-let () =
-  if Array.length Sys.argv > 3 then begin
-    prerr_endline "usage: dune exec ./generate.exe -- [program.hex] [output.v]";
+type core = Single_cycle | Multicycle | Pipeline
+
+let parse_arguments () =
+  let usage () =
+    prerr_endline
+      "usage: dune exec ./generate.exe -- [--core single|multicycle|pipeline] [program.hex] \
+       [output.v]";
     exit 2
-  end;
-  let program_path = if Array.length Sys.argv >= 2 then Sys.argv.(1) else "program.hex" in
-  let output_path = if Array.length Sys.argv = 3 then Sys.argv.(2) else "small_mips.v" in
+  in
+  let rec parse core positional = function
+    | "--core" :: name :: rest ->
+      let core =
+        match name with
+        | "single" -> Single_cycle
+        | "multicycle" -> Multicycle
+        | "pipeline" -> Pipeline
+        | _ -> usage ()
+      in
+      parse core positional rest
+    | "--core" :: [] -> usage ()
+    | argument :: rest -> parse core (argument :: positional) rest
+    | [] -> core, List.rev positional
+  in
+  match parse Single_cycle [] (List.tl (Array.to_list Sys.argv)) with
+  | core, [] -> core, "program.hex", "small_mips.v"
+  | core, [ program ] -> core, program, "small_mips.v"
+  | core, [ program; output ] -> core, program, output
+  | _ -> usage ()
+
+module type System = sig
+  module I : Hardcaml.Interface.S
+  module O : Hardcaml.Interface.S
+
+  val create : Scope.t -> Signal.t I.t -> Signal.t O.t
+end
+
+let () =
+  let core, program_path, output_path = parse_arguments () in
   try
     let module Program = struct let words = read_program program_path end in
     let module Data_memory = struct let word_count = 256 end in
-    let module System = Mips_system.System.Make (Program) (Data_memory) in
+    let system : (module System) =
+      match core with
+      | Single_cycle -> (module Mips_system.System.Make (Program) (Data_memory))
+      | Multicycle -> (module Mips_system.Multicycle_system.Make (Program) (Data_memory))
+      | Pipeline -> (module Mips_system.Pipeline_system.Make (Program) (Data_memory))
+    in
+    let module System = (val system) in
     let module Circuit = Circuit.With_interface (System.I) (System.O) in
     let circuit =
       Circuit.create_exn ~name:"small_mips"

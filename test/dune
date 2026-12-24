@@ -18,3 +18,8 @@
  (modules assembler_test)
  (libraries mips_assembler mips_isa)
  (deps ../samples/program.s))
+
+(test
+ (name retirement_test)
+ (modules retirement_test architectural_model)
+ (libraries hardcaml mips_isa mips_memory mips_system))
